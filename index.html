@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#003453">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Report">
+<title>Daily Report — LiRo-Hill Field App</title>
+<style>
+  /* ============ LiRo-Hill design tokens (from the design system) ============ */
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+  :root{
+    /* colors */
+    --liro-blue:#006BAC;
+    --liro-blue-bright:#1B85C9;
+    --liro-blue-dark:#004E7C;
+    --liro-blue-deep:#003453;
+    --liro-navy:#00263A;
+    --white:#FFFFFF;
+    --gray-50:#F5F7F9;
+    --gray-100:#EBEFF3;
+    --gray-200:#DCE3E9;
+    --gray-300:#C3CDD6;
+    --gray-400:#9AA7B2;
+    --gray-500:#6B7A87;
+    --gray-600:#4A5661;
+    --gray-700:#33404A;
+    --gray-900:#14202B;
+    --success:#2E8B57;
+    --error:#C0392B;
+    --error-bg:#F8E7E4;
+    --text-strong:var(--gray-900);
+    --text-body:var(--gray-700);
+    --text-muted:var(--gray-500);
+    --surface-page:var(--white);
+    --border-subtle:var(--gray-200);
+    --border-default:var(--gray-300);
+    --focus-ring:rgba(0,107,172,.35);
+    /* typography */
+    --font-display:'Barlow',system-ui,sans-serif;
+    --font-body:'Public Sans',system-ui,sans-serif;
+    --text-xs:12px;
+    --text-sm:14px;
+    --text-base:16px;
+    --text-md:18px;
+    --weight-semibold:600;
+    --weight-bold:700;
+    --tracking-tight:-0.01em;
+    /* layout */
+    --radius-sm:3px;
+    --radius-md:5px;
+    --radius-lg:8px;
+    --shadow-lg:0 12px 28px rgba(0,38,58,.12),0 4px 8px rgba(0,38,58,.06);
+    --shadow-focus:0 0 0 3px var(--focus-ring);
+    --ease-standard:cubic-bezier(.2,.0,.2,1);
+    --duration-fast:120ms;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--gray-100);font-family:var(--font-body);color:var(--text-body);}
+
+  .app{
+    max-width:430px;margin:0 auto;min-height:100vh;
+    background:var(--surface-page);
+    display:flex;flex-direction:column;position:relative;
+  }
+  /* ============ Header ============ */
+  header{
+    background:var(--liro-blue-deep);
+    padding:calc(16px + env(safe-area-inset-top)) 20px 16px;
+    display:flex;align-items:center;gap:10px;
+    position:sticky;top:0;z-index:20;
+  }
+  header img{width:32px;height:32px;border-radius:var(--radius-sm);object-fit:cover;}
+  header .title{
+    color:var(--white);font-family:var(--font-display);
+    font-weight:var(--weight-bold);font-size:16px;letter-spacing:var(--tracking-tight);
+  }
+  header .sub{color:rgba(255,255,255,0.65);font-size:12px;}
+  /* ============ Content ============ */
+  main{padding:20px 20px 100px;display:flex;flex-direction:column;gap:20px;}
+  .fields{display:flex;flex-direction:column;gap:14px;}
+  .field{display:flex;flex-direction:column;gap:8px;}
+  .field.desc{gap:6px;}
+  .field label{
+    font-family:var(--font-body);font-size:var(--text-sm);
+    font-weight:var(--weight-semibold);color:var(--text-strong);
+  }
+  .field.desc label{font-size:13px;}
+  .field input{
+    font-family:var(--font-body);font-size:var(--text-base);color:var(--text-strong);
+    padding:10px 12px;border-radius:var(--radius-md);
+    border:1px solid var(--border-default);
+    background:var(--white);outline:none;width:100%;
+    -webkit-appearance:none;appearance:none;
+    transition:border-color var(--duration-fast),box-shadow var(--duration-fast);
+  }
+  .field textarea{
+    width:100%;padding:10px 12px;
+    border:1px solid var(--border-default);border-radius:var(--radius-md);
+    font-family:var(--font-body);font-size:15px;color:var(--text-body);
+    resize:vertical;outline:none;background:var(--white);
+    -webkit-appearance:none;appearance:none;
+    transition:border-color var(--duration-fast),box-shadow var(--duration-fast);
+  }
+  .field input::placeholder,.field textarea::placeholder{color:var(--gray-400);}
+  .field input:focus,.field textarea:focus{border-color:var(--liro-blue);box-shadow:var(--shadow-focus);}
+  .field input.invalid,.field textarea.invalid{border-color:var(--error);}
+  .field .helper{display:none;font-size:var(--text-xs);color:var(--error);}
+  .field .helper.show{display:block;}
+  .auto-note{font-size:12px;color:var(--text-muted);}
+  .divider{height:1px;background:var(--border-subtle);}
+  .section.photos{display:flex;flex-direction:column;gap:10px;}
+  h2{
+    font-family:var(--font-display);font-weight:var(--weight-bold);
+    font-size:16px;color:var(--text-strong);letter-spacing:var(--tracking-tight);
+  }
+  /* ============ Photos ============ */
+  .add-photo{
+    display:flex;align-items:center;justify-content:center;gap:8px;height:64px;
+    border:2px dashed var(--border-default);border-radius:var(--radius-lg);
+    color:var(--liro-blue);font-weight:600;font-size:15px;cursor:pointer;
+    background:var(--white);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .add-photo:active{background:var(--gray-50);}
+  .add-photo svg{width:20px;height:20px;}
+  #photoInput{display:none;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;}
+  .thumb{
+    position:relative;width:72px;height:72px;
+    border-radius:var(--radius-md);border:1px solid var(--border-subtle);
+    overflow:hidden;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .thumb .rm{
+    position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;
+    background:rgba(0,38,58,.72);color:var(--white);border:none;
+    font-size:12px;line-height:20px;text-align:center;cursor:pointer;padding:0;
+  }
+  /* ============ Submit bar ============ */
+  .savebar{
+    position:sticky;bottom:0;z-index:20;
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    background:var(--white);border-top:1px solid var(--border-subtle);
+  }
+  .status{
+    display:none;font-size:14px;font-weight:600;line-height:1.4;
+    padding:10px 14px;border-radius:var(--radius-md);margin-bottom:10px;
+  }
+  .status.err{display:block;background:var(--error-bg);color:var(--error);}
+  #submitBtn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--font-body);font-weight:var(--weight-semibold);
+    letter-spacing:0.01em;line-height:1;cursor:pointer;
+    border-radius:var(--radius-md);width:100%;
+    padding:13px 28px;font-size:var(--text-md);min-height:52px;
+    background:var(--liro-blue);color:var(--white);border:1px solid var(--liro-blue);
+    transition:background var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-standard);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #submitBtn:active{background:var(--liro-blue-dark);transform:translateY(1px);}
+  #submitBtn:disabled{opacity:.5;cursor:not-allowed;}
+  /* ============ Toast ============ */
+  .toast{
+    position:fixed;top:24px;left:50%;transform:translateX(-50%);
+    background:var(--liro-navy);color:var(--white);
+    padding:12px 20px;border-radius:var(--radius-md);
+    display:none;align-items:center;gap:8px;
+    font-size:14px;font-weight:600;
+    box-shadow:var(--shadow-lg);z-index:100;
+    max-width:calc(430px - 40px);
+  }
+  .toast.show{display:flex;}
+  .toast svg{width:18px;height:18px;flex:none;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <img src="data:image/webp;base64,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" alt="LiRo-Hill">
+    <div>
+      <div class="title">Daily Report</div>
+      <div class="sub">LiRo-Hill Field App</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="fields">
+      <div class="field">
+        <label for="submittalNo">Submittal No.</label>
+        <input type="text" id="submittalNo" placeholder="Enter submittal number" autocomplete="off">
+      </div>
+      <div class="field desc">
+        <label for="description">Description of Material</label>
+        <textarea id="description" rows="5" placeholder="Describe the material delivered/used today"></textarea>
+        <span class="helper" id="descriptionError">Description is required.</span>
+      </div>
+      <div class="auto-note">Date &amp; time are recorded automatically when you submit.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section photos">
+      <h2>Photos</h2>
+      <label class="add-photo" for="photoInput">
+        <!-- lucide: camera -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+          <circle cx="12" cy="13" r="3"></circle>
+        </svg>
+        Add Photo
+        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+  </main>
+
+  <div class="savebar">
+    <div class="status" id="statusMsg"></div>
+    <button type="button" id="submitBtn">Submit Report</button>
+  </div>
+
+  <div class="toast" id="savedToast">
+    <!-- lucide: check-circle-2 -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="m9 12 2 2 4-4"></path>
+    </svg>
+    Report submitted
+  </div>
+
+</div>
+
+<script>
+/* ==========================================================================
+   CONFIG — the ONLY thing to edit at deploy time.
+   Paste the Google Apps Script Web App URL between the quotes.
+   It looks like: https://script.google.com/macros/s/AKfycb.../exec
+   NOTE: this is the DAILY REPORT deployment URL — a separate Apps Script
+   from the Material Verification app.
+   ========================================================================== */
+const CONFIG = {
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwGjxmzIMowOA5gILfV3ltk8iff7bGfDbcDLYrmmM_hx1DIVRtwXP0GrchNSrI-0IE5/exec"
+};
+/* ========================================================================== */
+
+// ---- Photo handling: compress client-side to keep POSTs small -------------
+const MAX_EDGE = 1600;      // px, long edge
+const JPEG_QUALITY = 0.7;
+let photos = [];            // [{ dataUrl }]
+
+const photoInput = document.getElementById('photoInput');
+const thumbs = document.getElementById('thumbs');
+
+photoInput.addEventListener('change', async () => {
+  const files = Array.from(photoInput.files || []);
+  photoInput.value = '';           // allow re-picking the same file
+  for (const file of files) {
+    try {
+      const dataUrl = await compressImage(file);
+      photos.push({ dataUrl });
+    } catch (err) {
+      showStatus('err', "Couldn't read one of the photos — try again.");
+    }
+  }
+  renderThumbs();
+});
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width: w, height: h } = img;
+      const long = Math.max(w, h);
+      if (long > MAX_EDGE) {
+        const scale = MAX_EDGE / long;
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode failed')); };
+    img.src = url;
+  });
+}
+
+function renderThumbs() {
+  thumbs.innerHTML = '';
+  photos.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'thumb';
+    const img = document.createElement('img');
+    img.src = p.dataUrl;
+    img.alt = 'Photo ' + (i + 1);
+    const rm = document.createElement('button');
+    rm.className = 'rm';
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+    rm.textContent = '×';
+    rm.addEventListener('click', () => { photos.splice(i, 1); renderThumbs(); });
+    d.appendChild(img);
+    d.appendChild(rm);
+    thumbs.appendChild(d);
+  });
+}
+
+// ---- Submit ---------------------------------------------------------------
+const submitBtn = document.getElementById('submitBtn');
+const statusMsg = document.getElementById('statusMsg');
+const descriptionInput = document.getElementById('description');
+let toastTimer = null;
+
+function showStatus(kind, text) {
+  statusMsg.className = 'status ' + kind;
+  statusMsg.textContent = text;
+}
+function clearStatus() {
+  statusMsg.className = 'status';
+  statusMsg.textContent = '';
+}
+
+descriptionInput.addEventListener('input', () => {
+  descriptionInput.classList.remove('invalid');
+  document.getElementById('descriptionError').classList.remove('show');
+});
+
+submitBtn.addEventListener('click', async () => {
+  clearStatus();
+
+  // Validate: Description required (a blank daily report means nothing)
+  if (!descriptionInput.value.trim()) {
+    descriptionInput.classList.add('invalid');
+    document.getElementById('descriptionError').classList.add('show');
+    descriptionInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    descriptionInput.focus();
+    return;
+  }
+
+  if (!CONFIG.SCRIPT_URL) {
+    showStatus('err', 'App is not configured yet — the Apps Script URL is missing in CONFIG.');
+    return;
+  }
+
+  const payload = {
+    submittalNo: document.getElementById('submittalNo').value.trim(),
+    description: descriptionInput.value.trim(),
+    // strip the data-URL prefix; the server decodes plain base64
+    photos: photos.map(p => p.dataUrl.split(',')[1]),
+    userAgent: navigator.userAgent
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting…';
+
+  try {
+    // text/plain avoids the CORS preflight Apps Script can't answer
+    const res = await fetch(CONFIG.SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const out = await res.json();
+    if (out.status === 'ok') {
+      showSubmitted();
+    } else {
+      throw new Error(out.message || 'Server rejected the submission.');
+    }
+  } catch (err) {
+    // Never lose entered data — leave the form exactly as it is.
+    showStatus('err', "Couldn't submit — check signal and tap Submit Report again.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit Report';
+  }
+});
+
+function showSubmitted() {
+  const toast = document.getElementById('savedToast');
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('submittalNo').value = '';
+  descriptionInput.value = '';
+  photos = [];
+  renderThumbs();
+  clearStatus();
+  window.scrollTo({ top: 0 });
+}
+</script>
+</body>
+</html>
